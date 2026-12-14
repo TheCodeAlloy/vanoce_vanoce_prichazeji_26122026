@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Společný vánoční oběd</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#14201b;--mut:#5b6a63;--line:#e3e6e1;--fir:#0f3b2e;--red:#d23b2f;--gold:#f2c14e;--ok:#1d7a4f;--okbg:#e3f4ea;--shbg:#fff3d6;--sh:#8a5a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{line-height:1.1;margin:0}
+h2{font-size:clamp(24px,4vw,32px);font-weight:900;margin-bottom:6px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+input,textarea,button{font:inherit;font-size:16px}
+input:not([type=checkbox]),textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:800}
+.mut{color:var(--mut)}
+section{padding:30px 0}
+label.lab{display:block;font-weight:800;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--fir);color:#fff;padding:40px 0 34px}
+header h1{font-size:clamp(34px,7vw,52px);font-weight:900}
+header p{max-width:62ch;margin:14px 0 0;color:#dfeee6}
+header b{color:var(--gold)}
+.prog{margin-top:24px;background:#ffffff22;border-radius:99px;height:14px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .5s}
+.progt{margin-top:8px;font-weight:700}
+
+.steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 18px;padding:0;list-style:none;color:var(--mut);font-weight:700}
+.steps li::before{content:attr(data-n);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;margin-right:8px;font-size:14px}
+.notice{padding:12px 14px;border-radius:12px;background:var(--shbg);margin:12px 0 0;display:none}
+.notice.on{display:block}
+
+#list{display:grid;gap:10px}
+.it{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.it.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.top{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.top input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.nm{font-weight:800;font-size:18px;line-height:1.25}
+.qty{display:block;color:var(--mut);font-size:15px}
+.qty:empty{display:none}
+.act{display:inline-block;margin-top:2px;font-size:14px;font-weight:800;color:var(--red)}
+.st{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;padding-left:38px;font-size:15px}
+.pill{border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
+.pill.free{background:var(--red);color:#fff}
+.pill.taken{background:var(--okbg);color:var(--ok)}
+.pill.shared{background:var(--shbg);color:var(--sh)}
+.ex{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:10px;padding-left:38px}
+.ex[hidden]{display:none}
+.sugtag{display:inline-block;background:var(--shbg);color:var(--sh);border-radius:6px;padding:0 6px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:2px}
+@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr)}}
+
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.rows{display:grid;gap:10px;margin-bottom:12px}
+.r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) 44px;gap:8px;align-items:center}
+.r.a{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px}
+@media(max-width:600px){.r,.r.a{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r input:first-child{grid-column:1/-1}.r .x{justify-self:end}}
+.x{background:transparent;color:var(--mut);border:1.5px solid var(--line);padding:0;width:44px}
+.add{background:transparent;color:var(--red);border:2px dashed var(--red)}
+.two{display:grid;gap:28px}
+
+.send{position:sticky;bottom:0;background:var(--fir);color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:5}
+.send .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.send button{background:var(--red);color:#fff;font-size:18px;padding:12px 26px}
+.send button:disabled{opacity:.6}
+#msg{font-weight:700;flex:1 1 220px}
+
+#org{display:none;background:#eef3ef}
+#org.on{display:block}
+#org .wrap{max-width:1240px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--fir);color:#fff;font-weight:800}
+h3{font-size:20px;font-weight:900;margin:26px 0 10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.tools button,.del{background:var(--fir);color:#fff}
+.del{min-height:36px;padding:6px 12px;font-size:14px}
+.del.arm{background:var(--red)}
+.kp{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.kp div{background:var(--card);border-radius:12px;padding:12px 16px;border:1.5px solid var(--line)}
+.kp b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.c-free{color:var(--red);font-weight:800}.c-ok{color:var(--ok);font-weight:800}.c-sh{color:var(--sh);font-weight:800}
+.num{text-align:right;white-space:nowrap}
+#ppl{width:80px;display:inline-block}
+#cpout{display:none;margin-top:8px;font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-left:8em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;font-weight:800}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Společný vánoční oběd</h1>
+    <p>Každý něco přinese nebo vyrobí – stačí níže zadat jméno a zaškrtnout, co zajistíte. Větší náklady si potom <b>férově vyrovnáme</b>. Alkohol si kdo chce přiveze vlastní, nebo dole napíše, co mají Anna a František koupit.</p>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <div class="progt" id="progt">Načítám seznam…</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <ul class="steps"><li data-n="1">Napište jméno</li><li data-n="2">Zaškrtněte, co přinesete</li><li data-n="3">Odešlete</li></ul>
+    <label class="lab" for="name">Vaše jméno</label>
+    <input id="name" autocomplete="name">
+    <div class="notice" id="info"></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Co je potřeba</h2>
+    <p class="mut" style="margin-top:0">Množství je orientační pro cca 10 lidí. Když je položka už zajištěná, můžete se přidat a domluvit se na sdílení.</p>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Přinesu něco navíc</h2>
+      <p class="mut" style="margin-top:0">Jídlo nebo pití, které v seznamu není a které přinesete vy.</p>
+      <div class="box"><div class="rows" id="cust"></div><button class="add" data-add="c" type="button">+ Přidat vlastní položku</button></div>
+    </div>
+    <div>
+      <h2>Navrhnout další položku</h2>
+      <p class="mut" style="margin-top:0">Něco v seznamu chybí? Návrh se objeví v seznamu nahoře a kdokoli se k němu může přihlásit.</p>
+      <div class="box"><div class="rows" id="sug"></div><button class="add" data-add="s" type="button">+ Navrhnout položku</button></div>
+    </div>
+    <div>
+      <h2>Alkohol – požadavek na nákup</h2>
+      <p class="mut" style="margin-top:0">Co mají Anna a František koupit? Kdo přiveze vlastní, nemusí nic vyplňovat.</p>
+      <div class="box"><div class="rows" id="alc"></div><button class="add" data-add="a" type="button">+ Přidat požadavek</button></div>
+    </div>
+    <div>
+      <label class="lab" for="note">Poznámka pro organizátory (nepovinné)</label>
+      <textarea id="note" rows="2"></textarea>
+    </div>
+  </div>
+</section>
+
+<div class="send">
+  <div class="wrap">
+    <div id="msg">Vybráno: 0 položek</div>
+    <button id="go" type="button">Odeslat</button>
+  </div>
+</div>
+
+<section id="org">
+  <div class="wrap">
+    <h2>Přehled pro organizátory</h2>
+    <p class="mut" style="margin-top:0">Tato část se zobrazí jen na adrese s <b>?prehled=1</b> na konci.</p>
+    <div class="kp" id="kp"></div>
+    <div class="tools">
+      <button type="button" id="cpcsv">Kopírovat tabulku (CSV)</button>
+      <span id="cpmsg" class="mut"></span>
+    </div>
+    <textarea id="cpout" rows="6" readonly></textarea>
+    <h3>Položky</h3>
+    <table class="stack"><thead><tr><th>Položka</th><th>Množství (cca 10 lidí)</th><th>Kdo zajistí</th><th>Poznámka</th><th>Stav</th><th class="num">Náklady</th></tr></thead><tbody id="tItems"></tbody></table>
+    <h3>Přinesou navíc</h3>
+    <table class="stack"><thead><tr><th>Položka</th><th>Množství</th><th>Kdo</th><th class="num">Náklady</th></tr></thead><tbody id="tCust"></tbody></table>
+    <h3>Požadavky na alkohol</h3>
+    <table class="stack"><thead><tr><th>Co koupit</th><th>Množství</th><th>Pro koho</th></tr></thead><tbody id="tAlc"></tbody></table>
+    <h3>Vyrovnání nákladů</h3>
+    <p class="mut" style="margin:0 0 10px">Počet lidí, mezi které se náklady dělí: <input id="ppl" inputmode="numeric" value="10"> · Kladné číslo = má dostat zpět, záporné = má doplatit.</p>
+    <table class="stack"><thead><tr><th>Kdo</th><th class="num">Utratil(a)</th><th class="num">Podíl</th><th class="num">Vyrovnání</th></tr></thead><tbody id="tCost"></tbody></table>
+    <h3>Přihlášení lidé</h3>
+    <table class="stack"><thead><tr><th>Kdo</th><th>Poznámka</th><th>Odesláno</th><th></th></tr></thead><tbody id="tPpl"></tbody></table>
+  </div>
+</section>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbwlkgmhKvdqVKsDZ778oG9vKX3OmilsNCgRHYewKog4XKCm681SiNHmA2K8kvaY7sQk/exec';
+const ORG=new URLSearchParams(location.search).get('prehled')==='1';
+const api=(body)=>(body?fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}):fetch(API+'?t='+Date.now()))
+  .then(r=>{if(!r.ok)throw new Error('server '+r.status);return r.json()})
+  .then(d=>{if(d&&d.error)throw new Error(d.error);return d});
+const AF='Anna a František';
+const MULTI='Může se přihlásit více lidí, každý donese něco.';
+const ITEMS=[
+ ["polevka","Polévka","2,5–3 l, např. zeleninová, bramborová nebo houbová"],
+ ["rizky","Řízky","15–20 ks, cca 1,8–2,2 kg masa"],
+ ["salat","Bramborový salát","2–2,5 kg"],
+ ["vareniky","Vareniky","40–50 ks",AF],
+ ["omacka","Omáčka k varenikům","zakysaná smetana 500 g, smažená cibulka, kopr"],
+ ["kuba","Kuba","menší pekáč, cca 800 g–1 kg, tradiční ochutnávka"],
+ ["rajcata","Rajčatový salát","cca 1 kg rajčat a cibule; případně okurky, nakládaná zelenina, citron"],
+ ["chleb","Chléb / pečivo","přiměřeně"],
+ ["pomazanky","Pomazánky","",0,1],
+ ["cukrovi","Cukroví","",0,1],
+ ["strudl","Štrůdl","2 šišky, cca 16 kousků"],
+ ["vanocka","Vánočka","1–2 ks"],
+ ["ovoce","Ovoce","cca 2 kg, např. mandarinky, jablka, hroznové víno"],
+ ["slane","Slané zobání","sýr, salám nebo chlebíčky; chipsy a oříšky 2–3 balení"],
+ ["kava","Káva, cukr a mléko","","David a Eliška"],
+ ["caj","Čajové pytlíky a med","dostatek",AF],
+ ["voda","Voda bez bublinek","",AF],
+ ["sodovka","Voda s bublinkami","",AF],
+ ["kofola","Kofola","2× 2 l",AF],
+ ["cola","Cola","1× 2 l",AF],
+ ["dzus","Džus","2–3 l",AF]
+].map(([id,name,qty,by,multi])=>({id,name,qty,by:by||'',multi:!!multi}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const kc=n=>Math.round(n).toLocaleString('cs-CZ')+' Kč';
+const norm=s=>'p_'+String(s||'').trim().toLowerCase().replace(/\s+/g,' ').slice(0,80);
+const rid=()=>Math.random().toString(36).slice(2,10);
+const me=()=>norm($('#name').value);
+const myName=()=>$('#name').value.trim();
+
+let all={},sel={},custom=[],sug=[],alco=[],touched=false,busy=false,loadedFor='',first=true;
+
+/* ---------- položky ---------- */
+function items(){
+  const out=ITEMS.slice();
+  const add=(arr,who)=>{for(const s of arr||[])if(s.sid&&String(s.what||'').trim())out.push({id:'s'+s.sid,name:s.what.trim(),qty:s.qty||'',note:s.note||'',sug:who,by:'',multi:false})};
+  for(const k in all)if(k!==me())add(all[k].suggest,all[k].name);
+  add(sug,myName()||'vy');
+  return out;
+}
+function holders(it){
+  const h=[];if(it.by)h.push(it.by);
+  for(const k in all){const d=all[k];if(k!==me()&&d.picks&&d.picks[it.id])h.push(d.name)}
+  return h;
+}
+const card=it=>`<div class="it" id="it-${it.id}">
+ <label class="top"><input type="checkbox" data-id="${it.id}">
+  <span><span class="nm"></span><span class="qty"></span><span class="act"></span></span></label>
+ <div class="st"><span class="pill"></span><span class="who mut"></span></div>
+ <div class="ex" hidden><input data-f="note" data-id="${it.id}" placeholder="Poznámka (nepovinné)"><input data-f="cost" data-id="${it.id}" inputmode="decimal" placeholder="Náklady v Kč (nepovinné)"></div>
+</div>`;
+function sync(list){
+  const box=$('#list'),ids={};
+  for(const it of list){ids[it.id]=1;if(!document.getElementById('it-'+it.id))box.insertAdjacentHTML('beforeend',card(it))}
+  for(const el of Array.from(box.children)){const id=el.id.slice(3);if(!ids[id]){delete sel[id];el.remove()}}
+}
+function paint(){
+  const list=items();sync(list);
+  let done=0;const nm=myName()||'vy';
+  for(const it of list){
+    const el=document.getElementById('it-'+it.id),h=holders(it),mine=!!sel[it.id];
+    const people=mine?h.concat(nm+' (vy)'):h;
+    const n=el.querySelector('.nm');n.textContent=it.name;
+    if(it.sug){const t=document.createElement('span');t.className='sugtag';t.textContent='návrh';n.appendChild(t)}
+    el.querySelector('.qty').textContent=[it.qty,it.multi?MULTI:'',it.sug?'Navrhl(a): '+it.sug+(it.note?' – '+it.note:''):''].filter(Boolean).join(' · ');
+    const pill=el.querySelector('.pill'),who=el.querySelector('.who'),act=el.querySelector('.act');
+    if(!people.length){pill.className='pill free';pill.textContent='Volné'}
+    else if(it.multi){pill.className='pill taken';pill.textContent='Přihlášeno: '+people.length}
+    else if(people.length===1){pill.className='pill taken';pill.textContent='Zajištěno'}
+    else{pill.className='pill shared';pill.textContent='Sdílí se'}
+    who.textContent=people.join(', ');
+    if(people.length)done++;
+    act.textContent=mine?(it.multi?'✓ donesu':'✓ zajistím'+(h.length?' (sdílím)':'')):(it.multi?'Přihlásit se – donesu něco':h.length?'Chci se přidat a sdílet':'Zaškrtněte, pokud zajistíte');
+    el.classList.toggle('sel',mine);
+    el.querySelector('input[type=checkbox]').checked=mine;
+    el.querySelector('.ex').hidden=!mine;
+  }
+  $('#bar').style.width=(done/list.length*100)+'%';
+  if(!first)$('#progt').textContent=`Zajištěno ${done} z ${list.length} položek`+(list.length-done?` · volných zbývá ${list.length-done}`:' · vše je pokryto');
+  const c=Object.keys(sel).length+custom.filter(x=>x.what.trim()).length;
+  if(!busy)$('#msg').textContent=`Vybráno: ${c} ${c===1?'položka':c>1&&c<5?'položky':'položek'}`;
+  if(ORG)org(list);
+}
+$('#list').addEventListener('change',e=>{
+  const id=e.target.dataset.id;if(!id||e.target.type!=='checkbox')return;
+  touched=true;
+  if(e.target.checked)sel[id]=sel[id]||{note:'',cost:''};else delete sel[id];
+  paint();
+});
+$('#list').addEventListener('input',e=>{const d=e.target.dataset;if(d.id&&d.f&&sel[d.id]){touched=true;sel[d.id][d.f]=e.target.value}});
+
+/* ---------- navíc / návrhy / alkohol ---------- */
+const L={
+ c:{box:'#cust',arr:()=>custom,mk:()=>({what:'',qty:'',cost:''}),f:[['what','Co přinesu'],['qty','Množství'],['cost','Náklady Kč']],empty:'Zatím nic navíc.'},
+ s:{box:'#sug',arr:()=>sug,mk:()=>({sid:rid(),what:'',qty:'',note:''}),f:[['what','Co navrhuji'],['qty','Množství'],['note','Poznámka']],empty:'Zatím žádný návrh.'},
+ a:{box:'#alc',arr:()=>alco,mk:()=>({what:'',qty:''}),f:[['what','např. červené víno suché'],['qty','Množství']],empty:'Žádný požadavek.',cls:' a'}
+};
+function rows(k){
+  const c=L[k];
+  $(c.box).innerHTML=c.arr().map((x,i)=>`<div class="r${c.cls||''}">`+c.f.map(([f,ph])=>`<input data-k="${k}" data-i="${i}" data-f="${f}" value="${esc(x[f])}" placeholder="${ph}" aria-label="${ph}"${f==='cost'?' inputmode="decimal"':''}>`).join('')+`<button type="button" class="x" data-k="${k}" data-del="${i}" aria-label="Odebrat">✕</button></div>`).join('')||`<p class="mut" style="margin:0">${c.empty}</p>`;
+}
+for(const k in L){
+  const box=$(L[k].box);
+  box.addEventListener('input',e=>{const d=e.target.dataset;if(!d.k)return;touched=true;L[d.k].arr()[d.i][d.f]=e.target.value;paint()});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;touched=true;L[k].arr().splice(+b.dataset.del,1);rows(k);paint()});
+  rows(k);
+}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;L[k].arr().push(L[k].mk());rows(k);const ins=$(L[k].box).querySelectorAll('input');ins[ins.length-L[k].f.length].focus()});
+
+/* ---------- vlastní přihláška ---------- */
+const info=t=>{const n=$('#info');n.textContent=t;n.classList.toggle('on',!!t)};
+function load(d){
+  sel={};for(const id in d.picks||{}){const p=d.picks[id];sel[id]={note:p.note||'',cost:p.cost?String(p.cost):''}}
+  custom=(d.custom||[]).map(x=>({what:x.what||'',qty:x.qty||'',cost:x.cost?String(x.cost):''}));
+  sug=(d.suggest||[]).map(x=>({sid:x.sid||rid(),what:x.what||'',qty:x.qty||'',note:x.note||''}));
+  alco=(d.alcohol||[]).map(x=>({what:x.what||'',qty:x.qty||''}));
+  $('#note').value=d.note||'';
+  for(const k in L)rows(k);
+  paint();
+  for(const id in sel){const el=document.getElementById('it-'+id);if(el){el.querySelector('[data-f=note]').value=sel[id].note;el.querySelector('[data-f=cost]').value=sel[id].cost}}
+}
+function tryLoad(){
+  const k=me();if(k==='p_'||loadedFor===k)return;
+  if(all[k]){
+    loadedFor=k;
+    if(!touched){load(all[k]);info('Našli jsme vaši dřívější přihlášku – můžete ji upravit a odeslat znovu.')}
+    else info('Pod tímto jménem už přihláška existuje – odesláním ji nahradíte tím, co máte vybráno teď.');
+  }else info('');
+}
+$('#name').addEventListener('input',paint);
+$('#name').addEventListener('change',tryLoad);
+$('#note').addEventListener('input',()=>{touched=true});
+try{const n=localStorage.getItem('obedJmeno');if(n)$('#name').value=n}catch(e){}
+
+function refresh(){
+  if(busy)return;
+  api().then(res=>{
+    if(busy)return;
+    all=res||{};
+    if(first){first=false;tryLoad()}
+    paint();
+  }).catch(()=>{if(first)$('#progt').textContent='Seznam se nepodařilo načíst, obnovte prosím stránku.'});
+}
+$('#go').onclick=()=>{
+  const name=myName();
+  if(!name){$('#msg').textContent='Nejdřív prosím napište své jméno.';$('#name').focus();return}
+  const shared=[],picks={};
+  for(const it of items())if(sel[it.id]){
+    const h=holders(it).length>0;
+    if(h&&!it.multi)shared.push(it.name);
+    picks[it.id]={note:(sel[it.id].note||'').trim(),cost:num(sel[it.id].cost),share:h&&!it.multi};
+  }
+  const data={name,picks,
+    custom:custom.filter(x=>x.what.trim()).map(x=>({what:x.what.trim(),qty:x.qty.trim(),cost:num(x.cost)})),
+    suggest:sug.filter(x=>x.what.trim()).map(x=>({sid:x.sid,what:x.what.trim(),qty:x.qty.trim(),note:x.note.trim()})),
+    alcohol:alco.filter(x=>x.what.trim()).map(x=>({what:x.what.trim(),qty:x.qty.trim()})),
+    note:$('#note').value.trim()};
+  busy=true;$('#go').disabled=true;$('#msg').textContent='Ukládám…';
+  const done=t=>{busy=false;$('#go').disabled=false;$('#msg').textContent=t};
+  api({action:'save',rec:data}).then(res=>{
+    all=res||{};loadedFor=me();touched=false;info('');
+    try{localStorage.setItem('obedJmeno',name)}catch(e){}
+    paint();
+    done('Děkujeme, uloženo! ✓'+(shared.length?' Sdílíte: '+shared.join(', ')+' – domluvte se prosím s ostatními.':' Změnit to můžete kdykoli – stačí znovu napsat stejné jméno.'));
+  }).catch(err=>done('Nepodařilo se uložit: '+((err&&err.message)||'zkuste to prosím znovu.')));
+};
+
+/* ---------- přehled pro organizátory ---------- */
+function table(list){
+  return list.map(it=>{
+    const who=[],notes=[];let cost=0;
+    if(it.by)who.push(it.by);
+    for(const k in all){const d=all[k],p=d.picks&&d.picks[it.id];if(p){who.push(d.name);if(p.note)notes.push(d.name+': '+p.note);cost+=num(p.cost)}}
+    if(it.sug)notes.unshift('návrh: '+it.sug+(it.note?' – '+it.note:''));
+    return{name:it.name,qty:[it.qty,it.multi?'více lidí':''].filter(Boolean).join(' · '),who:who.join(', '),note:notes.join(' | '),state:!who.length?'Chybí':who.length>1&&!it.multi?'Sdílené':'Zajištěno',cost};
+  });
+}
+function org(list){
+  const R=table(list),C=[],A=[],paid={},P=[];
+  for(const k in all){
+    const d=all[k];let s=0;
+    for(const id in d.picks||{})s+=num(d.picks[id].cost);
+    for(const c of d.custom||[]){C.push(Object.assign({who:d.name},c));s+=num(c.cost)}
+    for(const a of d.alcohol||[])A.push(Object.assign({who:d.name},a));
+    if(s)paid[d.name]=(paid[d.name]||0)+s;
+    P.push([k,d]);
+  }
+  const miss=R.filter(r=>r.state==='Chybí').length,total=Object.values(paid).reduce((a,b)=>a+b,0);
+  $('#kp').innerHTML=`<div><b class="c-free">${miss}</b>chybí</div><div><b>${R.length-miss}</b>zajištěno</div><div><b>${P.length}</b>přihlášených</div><div><b>${esc(kc(total))}</b>nahlášené náklady</div><div><b>${A.length}</b>požadavků na alkohol</div>`;
+  const cls={'Chybí':'c-free','Zajištěno':'c-ok','Sdílené':'c-sh'};
+  $('#tItems').innerHTML=R.map(r=>`<tr><td data-l="Položka"><b>${esc(r.name)}</b></td><td data-l="Množství">${esc(r.qty)}</td><td data-l="Kdo">${esc(r.who)}</td><td data-l="Poznámka">${esc(r.note)}</td><td data-l="Stav" class="${cls[r.state]}">${r.state}</td><td data-l="Náklady" class="num">${r.cost?esc(kc(r.cost)):''}</td></tr>`).join('');
+  $('#tCust').innerHTML=C.map(c=>`<tr><td data-l="Položka"><b>${esc(c.what)}</b></td><td data-l="Množství">${esc(c.qty)}</td><td data-l="Kdo">${esc(c.who)}</td><td data-l="Náklady" class="num">${c.cost?esc(kc(c.cost)):''}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Zatím nic.</td></tr>';
+  $('#tAlc').innerHTML=A.map(a=>`<tr><td data-l="Co koupit"><b>${esc(a.what)}</b></td><td data-l="Množství">${esc(a.qty)}</td><td data-l="Pro koho">${esc(a.who)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Zatím žádné.</td></tr>';
+  const ppl=Math.max(1,Math.round(num($('#ppl').value))||10),share=total/ppl;
+  $('#tCost').innerHTML=Object.keys(paid).map(n=>{const s=paid[n],d=s-share;return`<tr><td data-l="Kdo"><b>${esc(n)}</b></td><td data-l="Utratil(a)" class="num">${esc(kc(s))}</td><td data-l="Podíl" class="num">${esc(kc(share))}</td><td data-l="Vyrovnání" class="num ${d>=0?'c-ok':'c-free'}">${esc((d>=0?'+':'')+kc(d))}</td></tr>`}).join('')+(total?`<tr><td data-l="Kdo" class="mut">Ostatní (bez nákladů)</td><td data-l="Utratil(a)" class="num">0 Kč</td><td data-l="Podíl" class="num">${esc(kc(share))}</td><td data-l="Vyrovnání" class="num c-free">${esc(kc(-share))}</td></tr>`:'<tr><td colspan="4" class="mut">Zatím nikdo nenahlásil náklady.</td></tr>');
+  $('#tPpl').innerHTML=P.map(([k,d])=>`<tr><td data-l="Kdo"><b>${esc(d.name)}</b></td><td data-l="Poznámka">${esc(d.note)}</td><td data-l="Odesláno">${esc(new Date(d.t).toLocaleString('cs-CZ'))}</td><td><button type="button" class="del" data-key="${esc(k)}">Smazat</button></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Zatím nikdo.</td></tr>';
+}
+if(ORG){
+  $('#org').classList.add('on');
+  $('#ppl').addEventListener('input',()=>org(items()));
+  $('#tPpl').addEventListener('click',e=>{
+    const b=e.target.closest('.del');if(!b)return;
+    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Opravdu smazat?';return}
+    b.disabled=true;
+    api({action:'remove',key:b.dataset.key}).then(res=>{all=res||{};paint()}).catch(()=>{b.disabled=false;b.textContent='Nepovedlo se'});
+  });
+  $('#cpcsv').onclick=()=>{
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rowsC=[['Položka','Množství','Kdo zajistí','Poznámka','Stav','Náklady Kč']];
+    for(const r of table(items()))rowsC.push([r.name,r.qty,r.who,r.note,r.state,r.cost||'']);
+    for(const k in all)for(const c of all[k].custom||[])rowsC.push([c.what,c.qty,all[k].name,'navíc','Zajištěno',c.cost||'']);
+    for(const k in all)for(const a of all[k].alcohol||[])rowsC.push(['Alkohol: '+a.what,a.qty,'koupí organizátoři pro '+all[k].name,'','Požadavek','']);
+    const txt=rowsC.map(r=>r.map(q).join(';')).join('\n'),out=$('#cpout');
+    out.value=txt;out.style.display='block';out.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    $('#cpmsg').textContent=ok?'Zkopírováno – vložte do Excelu nebo Google tabulky.':'Označte text níže a zkopírujte ho.';
+  };
+}
+
+paint();
+refresh();
+setInterval(refresh,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>
